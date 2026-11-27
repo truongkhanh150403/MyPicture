@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class FriendRequestRepositoryTest {
 
     @Autowired private TestEntityManager em;
-    @Autowired private FriendRequestRopository friendRequestRopository;
+    @Autowired private FriendRequestRepository friendRequestRopository;
 
     @Test
     void existsPendingBetween_shouldFindRegardlessOfDirection() {
