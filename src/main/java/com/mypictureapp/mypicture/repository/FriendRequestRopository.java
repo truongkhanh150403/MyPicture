@@ -34,4 +34,7 @@ public interface FriendRequestRopository extends JpaRepository<FriendRequest, St
             Pageable pageable
     );
 
+    //để biết ai là người gửi lời mời (phân biệt PENDING_SENT và PENDING_RECEIVED)
+    boolean existsByFromUserAndToUserAndStatus(User fromUser, User toUser, FriendRequestStatus status);
+
 }
