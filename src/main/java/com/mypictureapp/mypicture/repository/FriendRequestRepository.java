@@ -9,7 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface FriendRequestRopository extends JpaRepository<FriendRequest, String> {
+public interface FriendRequestRepository extends JpaRepository<FriendRequest, String> {
 
     /**
      * Dùng cho POST /friends/requests: kiểm tra giữa userX và userY
@@ -33,5 +33,8 @@ public interface FriendRequestRopository extends JpaRepository<FriendRequest, St
             FriendRequestStatus status,
             Pageable pageable
     );
+
+    //để biết ai là người gửi lời mời (phân biệt PENDING_SENT và PENDING_RECEIVED)
+    boolean existsByFromUserAndToUserAndStatus(User fromUser, User toUser, FriendRequestStatus status);
 
 }

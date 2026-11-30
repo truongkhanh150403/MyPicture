@@ -28,6 +28,7 @@ public interface UserRepository extends JpaRepository<User, String> {
             SELECT u FROM User u
             WHERE LOWER(u.displayName) LIKE LOWER(CONCAT('%', :keyword, '%'))
             AND u.id <> :excludeUserId
+            ORDER BY u.displayName ASC, u.id ASC
             """)
     Page<User> searchByDisplayName(
             @Param("keyword") String keyword,

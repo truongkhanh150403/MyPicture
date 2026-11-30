@@ -5,5 +5,6 @@ public enum FriendStatus {
     NONE,              // chưa có quan hệ gì
     PENDING_SENT,      // mình đã gửi lời mời, chờ họ trả lời
     PENDING_RECEIVED,  // họ đã gửi lời mời cho mình
-    FRIEND             // đã là bạn bè
+    FRIEND,             // đã là bạn bè
+    SELF                 // chính người đang xem
 }
