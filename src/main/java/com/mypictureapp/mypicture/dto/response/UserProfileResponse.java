@@ -8,16 +8,22 @@ public record UserProfileResponse(
         String displayName,
         String avatarUrl,
         String bio,
-        FriendStatus friendStatus
+        FriendStatus friendStatus,
+        String pendingRequestId
 ) {
-    public static UserProfileResponse from(User user, FriendStatus friendStatus) {
+    public static UserProfileResponse from(User user, FriendStatus friendStatus, String pendingRequestId) {
         return new UserProfileResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getDisplayName(),
                 user.getAvatarUrl(),
                 user.getBio(),
-                friendStatus
+                friendStatus,
+                pendingRequestId
         );
+    }
+
+    public static UserProfileResponse from(User user, FriendStatus friendStatus) {
+        return from(user, friendStatus, null);
     }
 }

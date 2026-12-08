@@ -1,7 +1,6 @@
 package com.mypictureapp.mypicture.service;
 
 import com.mypictureapp.mypicture.dto.request.UpdateProfileRequest;
-import com.mypictureapp.mypicture.dto.response.FriendStatus;
 import com.mypictureapp.mypicture.dto.response.PageResponse;
 import com.mypictureapp.mypicture.dto.response.UserProfileResponse;
 import com.mypictureapp.mypicture.dto.response.UserResponse;
@@ -46,8 +45,11 @@ public class UserService {
             throw new BadRequestException("avatarUrl and avatarId must be provided together");
         }
         if (hasAvatarUrl) {
+            if (request.avatarId().isBlank()) {
+                throw new BadRequestException("avatarId must not be blank");
+            }
             user.setAvatarUrl(request.avatarUrl());
-            user.setAvatarId(request.avatarId());
+            user.setAvatarId(request.avatarId().trim());
         }
 
         if (request.bio() != null) {
@@ -62,9 +64,9 @@ public class UserService {
         User me = getUser(currentUserId);
         User target = getUser(targetUserId);
 
-        FriendStatus status = friendService.getFriendStatus(me, target);
+        FriendService.FriendRelation relation = friendService.getFriendRelation(me, target);
 
-        return UserProfileResponse.from(target, status);
+        return UserProfileResponse.from(target, relation.status(), relation.pendingRequestId());
     }
 
     @Transactional(readOnly = true)
@@ -77,8 +79,10 @@ public class UserService {
 
         Page<User> page = userRepository.searchByDisplayName(keyword.trim(), currentUserId, pageable);
 
-        return PageResponse.from(page.map(user ->
-                UserSummaryResponse.from(user, friendService.getFriendStatus(me, user))));
+        return PageResponse.from(page.map(user -> {
+            FriendService.FriendRelation relation = friendService.getFriendRelation(me, user);
+            return UserSummaryResponse.from(user, relation.status(), relation.pendingRequestId());
+        }));
     }
 
     private User getUser(String userId) {
