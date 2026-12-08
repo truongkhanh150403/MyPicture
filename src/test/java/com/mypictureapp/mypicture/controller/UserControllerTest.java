@@ -102,14 +102,16 @@ class UserControllerTest {
 
     @Test
     void getProfile_shouldReturn200_whenFound() throws Exception {
-        UserProfileResponse profile = new UserProfileResponse("u2", "bob", "Bob", null, "bio", FriendStatus.NONE);
+        UserProfileResponse profile = new UserProfileResponse(
+                "u2", "bob", "Bob", null, "bio", FriendStatus.PENDING_SENT, "fr-99");
         when(userService.getProfile("u1", "u2")).thenReturn(profile);
 
         mockMvc.perform(get("/api/users/u2")
                         .header("Authorization", "Bearer valid-jwt"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value("u2"))
-                .andExpect(jsonPath("$.friendStatus").value("NONE"));
+                .andExpect(jsonPath("$.friendStatus").value("PENDING_SENT"))
+                .andExpect(jsonPath("$.pendingRequestId").value("fr-99"));
     }
 
     @Test
@@ -125,7 +127,7 @@ class UserControllerTest {
     @Test
     void search_shouldReturnPagedUsers_whenQueryProvided() throws Exception {
         PageResponse<UserSummaryResponse> page = new PageResponse<>(
-                List.of(new UserSummaryResponse("u2", "Bob", null, FriendStatus.FRIEND)),
+                List.of(new UserSummaryResponse("u2", "Bob", null, FriendStatus.FRIEND, null)),
                 0, 10, 1L);
         when(userService.search("u1", "bob", PageRequest.of(0, 10))).thenReturn(page);
 

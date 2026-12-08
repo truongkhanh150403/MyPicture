@@ -73,6 +73,17 @@ class AuthControllerTest {
     }
 
     @Test
+    void register_shouldReturn400_whenUsernameContainsSpaces() throws Exception {
+        RegisterRequest invalid = new RegisterRequest("Alice", "alice nguyen", "secret123", "secret123", null);
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(invalid)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400));
+    }
+
+    @Test
     void register_shouldReturn409_whenUsernameExists() throws Exception {
         when(authService.register(any())).thenThrow(new ConflictException("Username already exists"));
 

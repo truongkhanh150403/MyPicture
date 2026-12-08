@@ -106,7 +106,7 @@ class FriendControllerTest {
 
     @Test
     void acceptRequest_shouldReturn200_whenValid() throws Exception {
-        UserSummaryResponse friend = new UserSummaryResponse("u2", "Bob", null, FriendStatus.FRIEND);
+        UserSummaryResponse friend = new UserSummaryResponse("u2", "Bob", null, FriendStatus.FRIEND, null);
         when(friendService.acceptRequest("u1", "fr1")).thenReturn(friend);
 
         mockMvc.perform(patch("/api/friends/requests/fr1/accept")
@@ -128,7 +128,9 @@ class FriendControllerTest {
     @Test
     void getIncomingRequests_shouldReturn200_withPagination() throws Exception {
         IncomingFriendRequestResponse item = new IncomingFriendRequestResponse(
-                "fr1", new UserSummaryResponse("u2", "Bob", null, FriendStatus.PENDING_RECEIVED), "2026-12-04T10:00:00");
+                "fr1",
+                new UserSummaryResponse("u2", "Bob", null, FriendStatus.PENDING_RECEIVED, "fr1"),
+                LocalDateTime.of(2026, 12, 4, 10, 0, 0));
         when(friendService.getIncomingRequests("u1", PageRequest.of(0, 10)))
                 .thenReturn(new PageResponse<>(List.of(item), 0, 10, 1L));
 
@@ -138,12 +140,14 @@ class FriendControllerTest {
                         .param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value("fr1"))
+                .andExpect(jsonPath("$.content[0].from.id").value("u2"))
+                .andExpect(jsonPath("$.content[0].from.pendingRequestId").value("fr1"))
                 .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test
     void getFriends_shouldReturn200_withPagination() throws Exception {
-        UserSummaryResponse friend = new UserSummaryResponse("u2", "Bob", null, FriendStatus.FRIEND);
+        UserSummaryResponse friend = new UserSummaryResponse("u2", "Bob", null, FriendStatus.FRIEND, null);
         when(friendService.getFriends("u1", PageRequest.of(0, 20)))
                 .thenReturn(new PageResponse<>(List.of(friend), 0, 20, 1L));
 
