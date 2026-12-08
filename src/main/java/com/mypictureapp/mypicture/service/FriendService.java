@@ -125,22 +125,30 @@ public class FriendService {
         friendRepository.delete(friend);
     }
 
+    public record FriendRelation(FriendStatus status, String pendingRequestId) {
+    }
+
+    /** Dùng cho UserService: lấy cả trạng thái quan hệ lẫn pendingRequestId (nếu đang PENDING) giữa "me" và "other". */
+    @Transactional(readOnly = true)
+    public FriendRelation getFriendRelation(User me, User other) {
+        if (me.getId().equals(other.getId())) {
+            return new FriendRelation(FriendStatus.SELF, null);
+        }
+        if (friendRepository.existsBetween(me, other)) {
+            return new FriendRelation(FriendStatus.FRIEND, null);
+        }
+        return friendRequestRepository.findPendingBetween(me, other).stream()
+                .findFirst()
+                .map(fr -> fr.getFromUser().getId().equals(me.getId())
+                        ? new FriendRelation(FriendStatus.PENDING_SENT, fr.getId())
+                        : new FriendRelation(FriendStatus.PENDING_RECEIVED, fr.getId()))
+                .orElseGet(() -> new FriendRelation(FriendStatus.NONE, null));
+    }
+
     /** Dùng cho UserService: quan hệ giữa "me" và "other". */
     @Transactional(readOnly = true)
     public FriendStatus getFriendStatus(User me, User other) {
-        if (me.getId().equals(other.getId())) {
-            return FriendStatus.SELF;
-        }
-        if (friendRepository.existsBetween(me, other)) {
-            return FriendStatus.FRIEND;
-        }
-        if (friendRequestRepository.existsByFromUserAndToUserAndStatus(me, other, FriendRequestStatus.PENDING)) {
-            return FriendStatus.PENDING_SENT;
-        }
-        if (friendRequestRepository.existsByFromUserAndToUserAndStatus(other, me, FriendRequestStatus.PENDING)) {
-            return FriendStatus.PENDING_RECEIVED;
-        }
-        return FriendStatus.NONE;
+        return getFriendRelation(me, other).status();
     }
 
     private User getUser(String userId) {

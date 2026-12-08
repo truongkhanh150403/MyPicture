@@ -41,4 +41,21 @@ class FriendRequestRepositoryTest {
 
         assertThat(friendRequestRopository.existsPendingBetween(u1, u2)).isFalse();
     }
+
+    @Test
+    void findPendingBetween_shouldReturnPendingRequestInBothDirections() {
+        User from = em.persistFlushFind(User.builder()
+                .username("sender_pending").password("pw").displayName("Sender").build());
+        User to = em.persistFlushFind(User.builder()
+                .username("receiver_pending").password("pw").displayName("Receiver").build());
+
+        FriendRequest saved = em.persistFlushFind(FriendRequest.builder().fromUser(from).toUser(to).build());
+
+        assertThat(friendRequestRopository.findPendingBetween(from, to))
+                .extracting(FriendRequest::getId)
+                .containsExactly(saved.getId());
+        assertThat(friendRequestRopository.findPendingBetween(to, from))
+                .extracting(FriendRequest::getId)
+                .containsExactly(saved.getId());
+    }
 }

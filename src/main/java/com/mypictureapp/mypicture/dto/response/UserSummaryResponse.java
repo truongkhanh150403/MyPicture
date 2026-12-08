@@ -6,14 +6,20 @@ public record UserSummaryResponse(
         String id,
         String displayName,
         String avatarUrl,
-        FriendStatus friendStatus
+        FriendStatus friendStatus,
+        String pendingRequestId
 ) {
-    public static UserSummaryResponse from(User user, FriendStatus friendStatus) {
+    public static UserSummaryResponse from(User user, FriendStatus friendStatus, String pendingRequestId) {
         return new UserSummaryResponse(
                 user.getId(),
                 user.getDisplayName(),
                 user.getAvatarUrl(),
-                friendStatus
+                friendStatus,
+                pendingRequestId
         );
+    }
+
+    public static UserSummaryResponse from(User user, FriendStatus friendStatus) {
+        return from(user, friendStatus, null);
     }
 }

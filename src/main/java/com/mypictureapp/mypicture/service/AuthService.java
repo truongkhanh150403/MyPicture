@@ -37,18 +37,22 @@ public class AuthService {
         if (!request.password().equals(request.confirmPassword())) {
             throw new BadRequestException("Password and confirmPassword do not match");
         }
-        if (userRepository.existsByUsername(request.username())) {
+
+        String username = request.username().trim();
+        String displayName = request.displayName().trim();
+
+        if (userRepository.existsByUsername(username)) {
             throw new ConflictException("Username already exists");
         }
 
         String email = (request.email() == null || request.email().isBlank())
                 ? null
-                : request.email();
+                : request.email().trim();
 
         User user = User.builder()
-                .username(request.username())
+                .username(username)
                 .password(passwordEncoder.encode(request.password()))
-                .displayName(request.displayName())
+                .displayName(displayName)
                 .email(email)
                 .build();
 
@@ -57,7 +61,7 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(LoginRequest request) {
-        User user = userRepository.findByUsername(request.username())
+        User user = userRepository.findByUsername(request.username().trim())
                 .orElseThrow(() -> new UnauthorizedException("Invalid username or password"));
 
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
