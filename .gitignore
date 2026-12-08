@@ -32,7 +32,15 @@ build/
 ### VS Code ###
 .vscode/
 
-# Local secrets
+# Frontend / Node
+node_modules/
+frontend/dist/
+frontend/dist-ssr/
+
+# Local secrets & environment files
 application-local.yml
 application-local.yaml
 .env
+.env.local
+.env.*.local
+*.local.md
