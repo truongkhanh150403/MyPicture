@@ -1,2 +1,2 @@
-// React contexts (AuthContext) will be added in Step 3.
-export {};
+export { AuthProvider } from './AuthContext';
+export { useAuth } from './useAuth';
