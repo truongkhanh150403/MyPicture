@@ -1,8 +1,16 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import GuestRoute from './components/auth/GuestRoute';
 import ProtectedRoute from './components/auth/ProtectedRoute';
+import AppLayout from './components/layout/AppLayout';
 import { AuthProvider } from './contexts';
-import { LoginPage, ProfilePlaceholderPage, RegisterPage } from './pages';
+import {
+  FriendsPage,
+  LoginPage,
+  MyProfilePage,
+  RegisterPage,
+  SearchPage,
+  UserProfilePage,
+} from './pages';
 
 export default function App() {
   return (
@@ -15,7 +23,12 @@ export default function App() {
           </Route>
 
           <Route element={<ProtectedRoute />}>
-            <Route path="/profile" element={<ProfilePlaceholderPage />} />
+            <Route element={<AppLayout />}>
+              <Route path="/profile" element={<MyProfilePage />} />
+              <Route path="/search" element={<SearchPage />} />
+              <Route path="/friends" element={<FriendsPage />} />
+              <Route path="/users/:id" element={<UserProfilePage />} />
+            </Route>
           </Route>
 
           <Route path="/" element={<Navigate to="/profile" replace />} />
