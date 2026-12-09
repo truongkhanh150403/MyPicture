@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { friendApi } from '../../api';
-import Button from '../ui/Button';
+import UploadPostModal from '../post/UploadPostModal';
 import Container from '../ui/Container';
-import Modal from '../ui/Modal';
 import Navbar from './Navbar';
 
 export const FRIENDS_UPDATED_EVENT = 'mypicture:friends-updated';
@@ -12,6 +11,8 @@ export default function AppLayout() {
   const [incomingCount, setIncomingCount] = useState(0);
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [postVersion, setPostVersion] = useState(0);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const refreshIncomingCount = useCallback(async (signal) => {
     try {
@@ -55,9 +56,12 @@ export default function AppLayout() {
     setIsUploadModalOpen(false);
   }, []);
 
-  const notifyPostCreated = useCallback(() => {
+  const handlePostPublished = useCallback(() => {
     setPostVersion((prev) => prev + 1);
-  }, []);
+    if (location.pathname !== '/profile') {
+      navigate('/profile');
+    }
+  }, [location.pathname, navigate]);
 
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
@@ -69,29 +73,17 @@ export default function AppLayout() {
             context={{
               openUploadModal,
               refreshIncomingCount,
-              notifyPostCreated,
               postVersion,
             }}
           />
         </Container>
       </main>
 
-      <Modal
+      <UploadPostModal
         isOpen={isUploadModalOpen}
         onClose={closeUploadModal}
-        title="Upload New Photo"
-        size="sm"
-      >
-        <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-          Direct Cloudinary photo uploader and gallery grid will be connected in{' '}
-          <strong className="font-medium text-[var(--text-primary)]">Step 6</strong>.
-        </p>
-        <div className="mt-6 flex justify-end">
-          <Button variant="secondary" size="sm" onClick={closeUploadModal}>
-            Close
-          </Button>
-        </div>
-      </Modal>
+        onPublished={handlePostPublished}
+      />
     </div>
   );
 }
