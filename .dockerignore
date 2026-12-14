@@ -1,0 +1,25 @@
+# Version control & IDE
+.git
+.gitignore
+.idea
+.vscode
+
+# Frontend & docs (not needed in Backend Docker image)
+frontend
+plan
+postman
+.agents
+AGENTS.md
+README.md
+
+# Local build outputs
+target
+build
+
+# Local secrets & environment files
+.env
+.env.*
+*.local
+*.local.*
+src/main/resources/application-local.yml
+src/main/resources/application-local.yaml
