@@ -1,7 +1,13 @@
+import { useEffect } from 'react';
 import { Camera } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { authApi } from '../../api';
 
 export default function AuthSplitLayout({ title, subtitle, footerText, footerLinkText, footerLinkTo, children }) {
+  useEffect(() => {
+    authApi.wakeUpServer();
+  }, []);
+
   return (
     <div className="grid min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:grid-cols-12">
       {/* Editorial Darkroom Panel (Desktop Visual Anchor) */}

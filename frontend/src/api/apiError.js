@@ -29,6 +29,13 @@ export function normalizeApiError(error) {
     return new ApiError(message, { status, payload: data });
   }
 
+  if (error?.code === 'ECONNABORTED' || error?.message?.toLowerCase().includes('timeout')) {
+    return new ApiError(
+      'The server took too long to respond (it may be waking up from sleep). Please wait a moment and try again.',
+      { status: 0 }
+    );
+  }
+
   if (error?.request) {
     return new ApiError(
       'Unable to reach the server. Please check your connection or verify the backend is running.',

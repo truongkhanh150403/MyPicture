@@ -1,6 +1,18 @@
 import axiosClient from './axiosClient';
 
+let lastWarmupAt = 0;
+
 export const authApi = {
+  /** GET /api/health -> wakes up sleeping Render free-tier backend silently */
+  wakeUpServer() {
+    const now = Date.now();
+    if (now - lastWarmupAt < 60_000) return;
+    lastWarmupAt = now;
+    axiosClient.get('/health').catch(() => {
+      // Ignore silent warmup errors; actual user actions handle errors visibly
+    });
+  },
+
   /** POST /api/auth/register -> UserResponse (201) */
   register({ displayName, username, password, confirmPassword, email }) {
     const payload = {

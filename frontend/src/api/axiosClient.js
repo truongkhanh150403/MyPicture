@@ -5,11 +5,11 @@ import { normalizeApiError } from './apiError';
 
 export const AUTH_EXPIRED_EVENT = 'mypicture:auth-expired';
 
-const PUBLIC_AUTH_PATHS = ['/auth/login', '/auth/register', '/auth/refresh'];
+const PUBLIC_PATHS = ['/auth/login', '/auth/register', '/auth/refresh', '/health'];
 
 const axiosClient = axios.create({
   baseURL: ENV.API_BASE_URL,
-  timeout: 20000,
+  timeout: 90000,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -17,9 +17,9 @@ const axiosClient = axios.create({
 
 axiosClient.interceptors.request.use((config) => {
   const accessToken = tokenStorage.getAccessToken();
-  const isPublicAuthEndpoint = PUBLIC_AUTH_PATHS.some((path) => config.url?.startsWith(path));
+  const isPublicEndpoint = PUBLIC_PATHS.some((path) => config.url?.startsWith(path));
 
-  if (accessToken && !isPublicAuthEndpoint) {
+  if (accessToken && !isPublicEndpoint) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
 
@@ -39,7 +39,7 @@ async function performTokenRefresh() {
     { refreshToken },
     {
       headers: { 'Content-Type': 'application/json' },
-      timeout: 15000,
+      timeout: 90000,
     }
   );
 
@@ -64,7 +64,7 @@ axiosClient.interceptors.response.use(
   async (error) => {
     const originalRequest = error?.config;
     const status = error?.response?.status;
-    const isPublicAuthEndpoint = PUBLIC_AUTH_PATHS.some((path) =>
+    const isPublicEndpoint = PUBLIC_PATHS.some((path) =>
       originalRequest?.url?.startsWith(path)
     );
 
@@ -72,7 +72,7 @@ axiosClient.interceptors.response.use(
       status === 401 &&
       originalRequest &&
       !originalRequest._retry &&
-      !isPublicAuthEndpoint &&
+      !isPublicEndpoint &&
       tokenStorage.getRefreshToken()
     ) {
       originalRequest._retry = true;
